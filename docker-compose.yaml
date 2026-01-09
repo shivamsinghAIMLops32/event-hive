@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Primary Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: hive_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: hive_user
+      POSTGRES_PASSWORD: hive_password
+      POSTGRES_DB: hive_db
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hive_user -d hive_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Cache & Locking
+  redis:
+    image: redis:7-alpine
+    container_name: hive_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
